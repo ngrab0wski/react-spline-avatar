@@ -72,7 +72,21 @@ header button svg {
   width: 21px;
   height: 21px;
 }
+.glow-pulse {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle closest-side, var(--ink), transparent);
+  opacity: 0;
+  animation: glow-pulse 500ms ease-out;
+}
+@keyframes glow-pulse {
+  30% {
+    opacity: 0.16;
+  }
+}
 .art {
+  position: relative;
   min-height: 0;
   width: 100%;
   display: block;

@@ -1,6 +1,12 @@
-import { useMemo, useRef, useState, type ComponentRef } from "react"
+import {
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentRef,
+} from "react"
 import { Line } from "@react-three/drei"
-import { Canvas, useFrame } from "@react-three/fiber"
+import { Canvas, useFrame, useThree } from "@react-three/fiber"
 import { Bloom, EffectComposer } from "@react-three/postprocessing"
 import { Color, Group, MathUtils, Path, Vector2, SRGBColorSpace } from "three"
 import { advance, createMotion, type Behavior, type Motion } from "./motion"
@@ -19,7 +25,8 @@ export type Settings = {
   color: string
 }
 
-type Props = Settings & Behavior & { paused: boolean; spins: number }
+type Props = Settings &
+  Behavior & { paused: boolean; reduced: boolean; spins: number }
 
 function createRoundedPolygon(edges: number, rounding: number) {
   const vertices = Array.from({ length: edges }, (_, i) => {
@@ -45,8 +52,25 @@ function createRoundedPolygon(edges: number, rounding: number) {
 function useSplineMotion(props: Props, pointer: Vector2) {
   const group = useRef<Group>(null!)
   const [motion] = useState(createMotion)
+  const invalidate = useThree((state) => state.invalidate)
+  // Changes to motion props alone don't update a Three.js object until the next frame.
+  useLayoutEffect(() => {
+    invalidate()
+  }, [invalidate, props])
   useFrame(({ size }, delta) => {
     advance(motion, props, pointer, delta)
+    if (
+      props.paused &&
+      !props.reduced &&
+      (Math.abs(motion.angle - props.spins * turn) > 0.0001 ||
+        motion.recoilProgress < 1 ||
+        motion.mix[props.expression] < 0.9999 ||
+        motion.look.lengthSq() > 0.000001 ||
+        motion.layers.some(
+          (layer) => Math.abs(layer.speed) + Math.abs(layer.growth) > 0.0001
+        ))
+    )
+      invalidate()
     const { look, stretch, mix } = motion
     const radius = Math.min(size.width, size.height)
     const fit =
@@ -83,7 +107,7 @@ function SplineLine({
   const target = useRef(shade)
   const remaining = useRef(0)
   const offset = MathUtils.degToRad(index * settings.rotation)
-  useFrame((_, delta) => {
+  useFrame(({ invalidate }, delta) => {
     const stroke = line.current
     const layer = motion.layers[index]
     const { mix, time, look } = motion
@@ -94,11 +118,14 @@ function SplineLine({
     if (!target.current.equals(shade)) {
       target.current = shade
       remaining.current = 0.25
+      // Demand rendering may have been asleep for longer than the transition.
+      delta = 0
     }
     if (remaining.current > 0) {
       const step = Math.min(1, delta / remaining.current)
       stroke.material.color.lerp(shade, 1 - (1 - step) ** 2)
       remaining.current -= delta
+      if (remaining.current > 0) invalidate()
     }
 
     // Reuse Drei's segment buffers so adjacent endpoints stay joined without rebuilding the path.
@@ -201,6 +228,7 @@ export function Avatar(props: Props) {
   const [pointer] = useState(() => new Vector2())
   return (
     <Canvas
+      frameloop={props.reduced || props.paused ? "demand" : "always"}
       onPointerMove={(event) => {
         const bounds = event.currentTarget.getBoundingClientRect()
         pointer.set(

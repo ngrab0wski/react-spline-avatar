@@ -77,13 +77,43 @@ function follow(layer: Layer, lead: Layer, damping: number, dt: number) {
 
 export function advance(
   m: Motion,
-  props: Behavior & { paused: boolean; spins: number; copies: number },
+  props: Behavior & {
+    paused: boolean
+    reduced: boolean
+    spins: number
+    copies: number
+  },
   pointer: Vector2,
   delta: number
 ) {
   const profile = personalities[props.personality]
   const dt = Math.min(delta, 0.05)
   const w = m.mix
+  m.layers.length = props.copies + 1
+  if (props.reduced) {
+    // Set a complete pose in one frame, including when a spin is interrupted.
+    for (const mode of modes) w[mode] = Number(mode === props.expression)
+    m.look.set(0, 0)
+    m.spins = props.spins
+    m.angle = props.spins * tau
+    m.recoilProgress = 1
+    m.energy = profile.energy
+    m.pace = profile.pace
+    m.time = 0
+    m.turn = 0.38 * w.Thinking
+    m.stretch = 0.1 * w.Speaking - 0.42 * w.Sleeping
+    const angle = m.turn + 0.32 * w.Curious - 0.2 * w.Happy - m.angle
+    const scale =
+      1 +
+      0.1 * w.Happy -
+      0.11 * w.Thinking +
+      0.07 * w.Listening -
+      0.12 * w.Sleeping
+    for (let i = 0; i < m.layers.length; i++) {
+      m.layers[i] = { angle, scale, speed: 0, growth: 0 }
+    }
+    return
+  }
   for (const mode of modes) {
     w[mode] = damp(w[mode], Number(mode === props.expression), 8, dt)
   }
@@ -101,7 +131,6 @@ export function advance(
   m.look.x = damp(m.look.x, pointer.x * attention, 6, dt)
   m.look.y = damp(m.look.y, pointer.y * attention, 6, dt)
   m.jitter = damp(m.jitter, Number(props.personality === "Glitchy"), 8, dt)
-  m.layers.length = props.copies + 1
   const steps = Math.max(1, Math.ceil(dt * 120))
   const h = dt / steps
   for (let step = 0; step < steps; step++) {

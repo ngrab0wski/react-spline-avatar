@@ -1,4 +1,4 @@
-import { useMemo, useRef } from "react"
+import { useMemo, useRef, useState } from "react"
 import { useFrame } from "@react-three/fiber"
 import { BufferGeometry, Color, Points, PointsMaterial } from "three"
 import type { Motion } from "./motion"
@@ -15,6 +15,7 @@ export function Atmosphere({
   const dust = useRef<Points<BufferGeometry, PointsMaterial>>(null!)
   const positions = useMemo(() => new Float32Array(count * 3), [])
   const shades = useMemo(() => new Float32Array(count * 3), [])
+  const [initialColor] = useState(color)
   const tint = useMemo(() => new Color(color), [color])
   useFrame(({ size }, dt) => {
     const { time, mix } = motion
@@ -51,7 +52,13 @@ export function Atmosphere({
         <bufferAttribute attach="attributes-position" args={[positions, 3]} />
         <bufferAttribute attach="attributes-color" args={[shades, 3]} />
       </bufferGeometry>
-      <pointsMaterial transparent vertexColors size={2.2} depthWrite={false} />
+      <pointsMaterial
+        color={initialColor}
+        transparent
+        vertexColors
+        size={2.2}
+        depthWrite={false}
+      />
     </points>
   )
 }

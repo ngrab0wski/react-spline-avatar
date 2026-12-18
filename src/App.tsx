@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react"
+import { useEffect, useState, type CSSProperties } from "react"
 import {
   ArrowsInSimple,
   ArrowsOutSimple,
@@ -79,12 +79,44 @@ function random(min: number, max: number) {
 export default function App() {
   const [behavior, setBehavior] = useState(defaultBehavior)
   const [settings, setSettings] = useState<Settings>(defaults)
-  const [paused, setPaused] = useState(
-    () => matchMedia("(prefers-reduced-motion: reduce)").matches
+  const [preference] = useState(() =>
+    matchMedia("(prefers-reduced-motion: reduce)")
   )
+  const [prefersReduced, setPrefersReduced] = useState(preference.matches)
+  const [optedIn, setOptedIn] = useState(false)
+  const [paused, setPaused] = useState(false)
+  const [pulse, setPulse] = useState(0)
+  const reduced = prefersReduced && !optedIn
+  useEffect(() => {
+    function syncPreference() {
+      setPrefersReduced(preference.matches)
+      setOptedIn(false)
+      setPulse(0)
+    }
+    preference.addEventListener("change", syncPreference)
+    syncPreference()
+    return () => preference.removeEventListener("change", syncPreference)
+  }, [preference])
   const [spins, setSpins] = useState(0)
   const [expanded, setExpanded] = useState(false)
-  const spin = () => setSpins((s) => s + 1)
+  function interact() {
+    if (reduced) setPulse((n) => n + 1)
+    else setSpins((s) => s + 1)
+  }
+  function togglePlayback() {
+    setPulse(0)
+    if (prefersReduced) {
+      setOptedIn(!optedIn)
+      setPaused(false)
+    } else setPaused(!paused)
+  }
+  const playbackLabel = reduced
+    ? "Enable motion"
+    : optedIn
+      ? "Restore reduced motion"
+      : paused
+        ? "Play animation"
+        : "Pause animation"
   function randomize() {
     const palette = Object.values(colors)
     const next = { ...defaults, color: palette[random(0, palette.length - 1)] }
@@ -156,22 +188,41 @@ export default function App() {
             {expanded ? <ArrowsInSimple /> : <ArrowsOutSimple />}
           </Button>
         </header>
-        <button className="art" aria-label="Spin avatar" onClick={spin}>
-          <Avatar {...settings} {...behavior} paused={paused} spins={spins} />
+        <button
+          className="art"
+          aria-label={reduced ? "Glow avatar" : "Spin avatar"}
+          onClick={interact}
+        >
+          <Avatar
+            {...settings}
+            {...behavior}
+            paused={paused}
+            reduced={reduced}
+            spins={spins}
+          />
+          {reduced && pulse > 0 && (
+            <span key={pulse} className="glow-pulse" aria-hidden="true" />
+          )}
         </button>
         <div className="transport">
           <Button
             variant="ghost"
-            size="icon"
-            aria-label={paused ? "Play animation" : "Pause animation"}
-            onClick={() => setPaused(!paused)}
+            size={reduced ? "default" : "icon"}
+            aria-label={playbackLabel}
+            title={playbackLabel}
+            onClick={togglePlayback}
           >
-            {paused ? <Play weight="fill" /> : <Pause weight="fill" />}
+            {paused || reduced ? (
+              <Play weight="fill" />
+            ) : (
+              <Pause weight="fill" />
+            )}
+            {reduced && playbackLabel}
           </Button>
           <Separator orientation="vertical" />
-          <Button variant="ghost" onClick={spin}>
+          <Button variant="ghost" onClick={interact}>
             <CursorClick data-icon="inline-start" />
-            Click to spin
+            {reduced ? "Click to glow" : "Click to spin"}
           </Button>
         </div>
       </section>
@@ -285,9 +336,11 @@ export default function App() {
                 ))}
               </ToggleGroup>
               <p className="text-muted-foreground" aria-live="polite">
-                {paused
-                  ? "Press play to preview motion."
-                  : expressions[behavior.expression]}
+                {reduced
+                  ? "Reduced motion is on. Expressions use still poses."
+                  : paused
+                    ? "Press play to preview motion."
+                    : expressions[behavior.expression]}
               </p>
             </section>
             <Separator />
