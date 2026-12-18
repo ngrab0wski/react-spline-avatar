@@ -1,21 +1,12 @@
 # React Spline Avatar
 
-This is a template for a new Vite project with React, TypeScript, and shadcn/ui.
+Run `pnpm install` and `pnpm dev` with Node.js 22.12+ and a WebGL 2 browser. Use `pnpm lint` and `pnpm build` to check the app.
 
-## Adding components
+The preview fits the outlines to the available space. Distance adds a percentage of the inner radius per copy; rotation adds degrees per copy. Pause stops the idle motion, not deliberate spins. Reduced-motion users start paused.
 
-To add components to your app, run the following command:
+## Preview check
 
-```bash
-npx shadcn@latest add button
-```
-
-This will place the ui components in the `src/components` directory.
-
-## Using components
-
-To use the components in your app, import them as follows:
-
-```tsx
-import { Button } from "@/components/ui/button"
-```
+1. Set Edges to 10 and Copies to 0. Check for one rounded decagon.
+2. Set Copies and Distance to their maximums. All 25 outlines should fit inside the preview.
+3. Click the avatar. The inner outline should complete one turn and the outer ones should follow and settle.
+4. Select Pink, then Reset. Check for 12 teal copies around the default triangle.
