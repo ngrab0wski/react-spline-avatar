@@ -6,6 +6,10 @@ Use **Design** to edit the outlines. In **Motion**, pick an expression and perso
 
 The preview fits the outlines to the available space. Distance adds a percentage of the inner radius per copy; rotation adds degrees per copy. Pause stops the idle motion, not deliberate spins. With reduced motion enabled, expressions use still poses and clicking gives a soft glow instead of a spin. Choose **Enable motion** to opt in to animation. Pause restores reduced motion. Changes to the system preference apply immediately.
 
+## Agent skills (optional)
+
+To install the skills pinned in `skills-lock.json`, run `pnpm dlx skills install --frozen-lockfile` from the project root. You don’t need these skills to run the app.
+
 ## Use the avatar in another React project
 
 Copy `src/avatar/` into a React 19 TypeScript project. The renderer does not require the studio CSS, Tailwind or shadcn/ui. Install the rendering dependencies:
