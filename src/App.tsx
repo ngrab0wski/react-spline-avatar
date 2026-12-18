@@ -170,7 +170,10 @@ export default function App() {
       <section className="preview" aria-label="Avatar preview">
         <header>
           <svg width="35" height="35" viewBox="0 0 40 40" aria-hidden="true">
-            <use href="/favicon.svg#logo" stroke="var(--ink)" />
+            <use
+              href={`${import.meta.env.BASE_URL}favicon.svg#logo`}
+              stroke="var(--ink)"
+            />
           </svg>
           <h1>Spline</h1>
           <span className="subtitle">Avatar Studio</span>
