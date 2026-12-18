@@ -44,10 +44,10 @@ const colors = {
   Orange: "#ff8904",
   Amber: "#ffb900",
   Yellow: "#ffdf20",
-  Lime: "#9ae600",
+  Lime: defaults.color,
   Green: "#05df72",
   Emerald: "#00d492",
-  Teal: defaults.color,
+  Teal: "#00d5be",
   Cyan: "#00d3f2",
   Sky: "#00bcff",
   Blue: "#51a2ff",
@@ -170,16 +170,7 @@ export default function App() {
       <section className="preview" aria-label="Avatar preview">
         <header>
           <svg width="35" height="35" viewBox="0 0 40 40" aria-hidden="true">
-            {[0, 1, 2].map((i) => (
-              <path
-                key={i}
-                transform={`rotate(${i * 19} 20 20) translate(20 20) scale(${1 - i * 0.23}) translate(-20 -20)`}
-                d="M15 6 Q20 -1 25 6 L37 27 Q40 34 31 34 H9 Q0 34 3 27 Z"
-                stroke="var(--ink)"
-                strokeWidth="2.3"
-                fill="none"
-              />
-            ))}
+            <use href="/favicon.svg#logo" stroke="var(--ink)" />
           </svg>
           <h1>Spline</h1>
           <span className="subtitle">Avatar Studio</span>

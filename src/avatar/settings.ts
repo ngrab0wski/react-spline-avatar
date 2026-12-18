@@ -11,7 +11,7 @@ export const defaultSettings = {
   copies: 12,
   rotation: 9,
   distance: 14,
-  color: "#00d5be",
+  color: "#9ae600",
 }
 
 export const ranges = {

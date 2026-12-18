@@ -1,7 +1,7 @@
 @property --ink {
   syntax: "<color>";
   inherits: true;
-  initial-value: #00d5be;
+  initial-value: #9ae600;
 }
 
 main {
