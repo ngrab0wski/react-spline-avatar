@@ -17,7 +17,7 @@ export function Atmosphere({
   const positions = useMemo(() => new Float32Array(count * 3), [])
   const shades = useMemo(() => new Float32Array(count * 3), [])
   const tint = useMemo(() => new Color(color), [color])
-  const initialColor = useColorTransition(dust, tint)
+  useColorTransition(dust, tint)
   useFrame(({ size }) => {
     const { time, mix } = motion
     const radius = Math.min(size.width, size.height) * 0.48
@@ -52,13 +52,7 @@ export function Atmosphere({
         <bufferAttribute attach="attributes-position" args={[positions, 3]} />
         <bufferAttribute attach="attributes-color" args={[shades, 3]} />
       </bufferGeometry>
-      <pointsMaterial
-        color={initialColor}
-        transparent
-        vertexColors
-        size={2.2}
-        depthWrite={false}
-      />
+      <pointsMaterial transparent vertexColors size={2.2} depthWrite={false} />
     </points>
   )
 }

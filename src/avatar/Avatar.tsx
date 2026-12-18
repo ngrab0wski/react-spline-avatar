@@ -86,7 +86,7 @@ function SplineLine({
   settings,
 }: LineProps) {
   const line = useRef<ComponentRef<typeof Line>>(null!)
-  const initialColor = useColorTransition(line, shade)
+  useColorTransition(line, shade)
   const offset = MathUtils.degToRad(index * settings.rotation)
   useFrame(() => {
     const stroke = line.current
@@ -139,7 +139,6 @@ function SplineLine({
       frustumCulled={false}
       transparent
       depthWrite={false}
-      color={initialColor}
       lineWidth={index === 0 ? 4 : 3.2 - fade * 2.5}
     />
   )
