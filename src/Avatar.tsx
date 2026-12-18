@@ -1,4 +1,10 @@
-import { useMemo, useRef } from "react"
+import {
+  useMemo,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ComponentRef,
+} from "react"
 import { Line } from "@react-three/drei"
 import { Canvas, useFrame, useThree } from "@react-three/fiber"
 import { Color, Group, MathUtils, Path, Vector2, SRGBColorSpace } from "three"
@@ -87,6 +93,30 @@ function useSplineMotion({ rotation, distance, paused, spins }: Props) {
   return group
 }
 
+function SplineLine({
+  shade,
+  ...props
+}: ComponentProps<typeof Line> & { shade: Color }) {
+  const line = useRef<ComponentRef<typeof Line>>(null!)
+  const [initialColor] = useState(shade)
+  const target = useRef(shade)
+  const remaining = useRef(0)
+
+  // WebGL strokes don't inherit the CSS --ink transition.
+  useFrame((_, delta) => {
+    if (!target.current.equals(shade)) {
+      target.current = shade
+      remaining.current = 0.25
+    }
+    if (remaining.current <= 0) return
+    const step = Math.min(1, delta / remaining.current)
+    line.current.material.color.lerp(shade, 1 - (1 - step) ** 2)
+    remaining.current -= delta
+  })
+
+  return <Line {...props} ref={line} color={initialColor} />
+}
+
 function SplineLayers(props: Props) {
   const { edges, rounding, copies, distance, color } = props
   const group = useSplineMotion(props)
@@ -110,14 +140,14 @@ function SplineLayers(props: Props) {
           SRGBColorSpace
         )
         return (
-          <Line
+          <SplineLine
             key={i}
             points={points}
             renderOrder={copies - i}
             frustumCulled={false}
             transparent
             depthWrite={false}
-            color={shade}
+            shade={shade}
             opacity={Math.exp(-2 * t)}
             lineWidth={i === 0 ? 4 : 3.2 - t * 2.5}
           />

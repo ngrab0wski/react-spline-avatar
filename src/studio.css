@@ -1,4 +1,11 @@
+@property --ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #00d5be;
+}
+
 main {
+  transition: --ink 250ms ease-out;
   --primary: var(--ink);
   --ring: var(--ink);
   --radius: 6px;
