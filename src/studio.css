@@ -170,26 +170,6 @@ aside section {
     grid-column: span 6;
   }
 }
-@media (max-width: 760px) {
-  main:not(.expanded) .preview {
-    position: sticky;
-    z-index: 1;
-    background-color: #090b0e;
-    height: 44svh;
-    min-height: 260px;
-  }
-  html {
-    scroll-padding-top: max(44svh, 260px);
-  }
-}
-@media (max-height: 550px) and (max-width: 760px) {
-  main:not(.expanded) .preview {
-    position: relative;
-  }
-  html {
-    scroll-padding-top: 0;
-  }
-}
 h3 {
   font-size: 16px;
   font-weight: 600;
@@ -256,10 +236,14 @@ footer button {
   main {
     display: block;
   }
+  html {
+    --preview-height: max(44svh, 260px);
+    scroll-padding-top: var(--preview-height);
+  }
   .preview {
-    position: relative;
-    height: 54svh;
-    min-height: 340px;
+    z-index: 1;
+    background-color: #090b0e;
+    height: var(--preview-height);
     grid-template-rows: 60px minmax(0, 1fr) 56px;
   }
   header {
@@ -282,6 +266,14 @@ footer button {
   }
   .panel-title {
     min-height: 64px;
+  }
+}
+@media (max-height: 550px) and (max-width: 760px) {
+  html {
+    scroll-padding-top: 0;
+  }
+  .preview {
+    position: relative;
   }
 }
 main.expanded {

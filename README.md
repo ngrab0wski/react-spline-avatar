@@ -1,14 +1,32 @@
 # React Spline Avatar
 
-Run `pnpm install` and `pnpm dev` with Node.js 22.12+ and a WebGL 2 browser. Use `pnpm test`, `pnpm lint`, and `pnpm build` to check the app.
+Run `pnpm install` and `pnpm dev` with Node.js 22.12+ and a WebGL 2 browser. Use `pnpm lint` and `pnpm build` for linting and production builds.
 
 Use **Design** to edit the outlines. In **Motion**, pick an expression and personality, then move the pointer over the preview. Listening and Speaking simulate conversation without recording audio. You can turn particles, traveling highlights, and bloom on or off independently.
 
 The preview fits the outlines to the available space. Distance adds a percentage of the inner radius per copy; rotation adds degrees per copy. Pause stops the idle motion, not deliberate spins. With reduced motion enabled, expressions use still poses and clicking gives a soft glow instead of a spin. Choose **Enable motion** to opt in to animation. Pause restores reduced motion. Changes to the system preference apply immediately.
 
-## Preview check
+## Use the avatar in another React project
 
-1. Set Edges to 10 and Copies to 0. Check for one rounded decagon.
-2. Set Copies and Distance to their maximums. All 25 outlines should fit inside the preview.
-3. Click the avatar. The inner outline should complete one turn and the outer ones should follow and settle.
-4. Select Pink, then Reset. Check for 12 teal copies around the default triangle.
+Copy `src/avatar/` into a React 19 TypeScript project. The renderer does not require the studio CSS, Tailwind or shadcn/ui. Install the rendering dependencies:
+
+```sh
+pnpm add three @react-three/fiber @react-three/drei @react-three/postprocessing postprocessing
+pnpm add -D @types/three
+```
+
+```tsx
+import { Avatar } from './avatar'
+
+export function Companion() {
+  return (
+    <div style={{ width: 320, height: 320 }}>
+      <Avatar color="#51a2ff" expression="Happy" personality="Playful" />
+    </div>
+  )
+}
+```
+
+`<Avatar />` fills its parent. All `AvatarProps` are optional. The module exports `defaultSettings`, `defaultBehavior`, `ranges`, `expressions` and `personalities` for building your own controls. Numeric shape settings stay within the exported ranges. Edges and copies round to whole numbers.
+
+The component follows the system motion preference unless you pass `reduced` explicitly. Set `paused` to stop idle animation and increment `spins` by one for each deliberate turn. The host owns the buttons, click handling and optional glow feedback.

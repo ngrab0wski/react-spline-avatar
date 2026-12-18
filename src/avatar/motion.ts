@@ -37,27 +37,23 @@ export const defaultBehavior: Behavior = {
 }
 
 export function createMotion() {
+  const { pace, energy } = personalities[defaultBehavior.personality]
+  const mix = Object.fromEntries(
+    modes.map((mode) => [mode, Number(mode === defaultBehavior.expression)])
+  ) as Record<Behavior["expression"], number>
   return {
     time: 0,
     angle: 0,
     spins: 0,
     recoilProgress: 1,
     turn: 0,
-    pace: 0.8,
-    energy: 0.8,
+    pace,
+    energy,
     look: new Vector2(),
     stretch: 0,
     speech: 0,
     jitter: 0,
-    mix: {
-      Idle: 1,
-      Curious: 0,
-      Happy: 0,
-      Thinking: 0,
-      Listening: 0,
-      Speaking: 0,
-      Sleeping: 0,
-    },
+    mix,
     layers: [{ angle: 0, speed: 0, scale: 1, growth: 0 }],
   }
 }
@@ -77,7 +73,7 @@ function follow(layer: Layer, lead: Layer, damping: number, dt: number) {
 
 export function advance(
   m: Motion,
-  props: Behavior & {
+  props: Pick<Behavior, "expression" | "personality"> & {
     paused: boolean
     reduced: boolean
     spins: number
@@ -112,7 +108,7 @@ export function advance(
     for (let i = 0; i < m.layers.length; i++) {
       m.layers[i] = { angle, scale, speed: 0, growth: 0 }
     }
-    return
+    return false
   }
   for (const mode of modes) {
     w[mode] = damp(w[mode], Number(mode === props.expression), 8, dt)
@@ -171,4 +167,18 @@ export function advance(
       follow((m.layers[i] ??= { ...lead }), lead, profile.damping, h)
     }
   }
+
+  // Paused scenes still need frames until deliberate actions and springs settle.
+  return (
+    !props.paused ||
+    Math.abs(m.angle - props.spins * tau) > 0.0001 ||
+    m.recoilProgress < 1 ||
+    w[props.expression] < 0.9999 ||
+    m.look.lengthSq() > 0.000001 ||
+    Math.abs(m.energy - profile.energy) > 0.0001 ||
+    Math.abs(m.jitter - Number(props.personality === "Glitchy")) > 0.0001 ||
+    m.layers.some(
+      (layer) => Math.abs(layer.speed) + Math.abs(layer.growth) > 0.0001
+    )
+  )
 }

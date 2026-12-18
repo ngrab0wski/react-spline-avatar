@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from "react"
+import { useState, type CSSProperties } from "react"
 import {
   ArrowsInSimple,
   ArrowsOutSimple,
@@ -19,13 +19,15 @@ import {
 import { Button } from "@/components/ui/button"
 import { Slider } from "@/components/ui/slider"
 import { Separator } from "@/components/ui/separator"
-import { Avatar, type Settings } from "./Avatar"
 import {
+  Avatar,
+  defaultSettings as defaults,
+  ranges,
+  useReducedMotion,
   defaultBehavior,
   expressions,
   personalities,
-  type Behavior,
-} from "./motion"
+} from "./avatar"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { Switch } from "@/components/ui/switch"
@@ -45,7 +47,7 @@ const colors = {
   Lime: "#9ae600",
   Green: "#05df72",
   Emerald: "#00d492",
-  Teal: "#00d5be",
+  Teal: defaults.color,
   Cyan: "#00d3f2",
   Sky: "#00bcff",
   Blue: "#51a2ff",
@@ -55,20 +57,12 @@ const colors = {
   Pink: "#fb64b6",
   Rose: "#ff637e",
 }
-const defaults = {
-  edges: 3,
-  rounding: 48,
-  copies: 12,
-  rotation: 9,
-  distance: 14,
-  color: colors.Teal,
-}
 const controls = {
-  edges: ["Edges", 3, 10, ""],
-  rounding: ["Rounding", 5, 100, "%"],
-  copies: ["Copies", 0, 24, ""],
-  rotation: ["Rotation", 0, 45, "°"],
-  distance: ["Distance", 1, 32, "%"],
+  edges: ["Edges", ""],
+  rounding: ["Rounding", "%"],
+  copies: ["Copies", ""],
+  rotation: ["Rotation", "°"],
+  distance: ["Distance", "%"],
 } as const
 
 type Key = keyof typeof controls
@@ -78,27 +72,19 @@ function random(min: number, max: number) {
 
 export default function App() {
   const [behavior, setBehavior] = useState(defaultBehavior)
-  const [settings, setSettings] = useState<Settings>(defaults)
-  const [preference] = useState(() =>
-    matchMedia("(prefers-reduced-motion: reduce)")
-  )
-  const [prefersReduced, setPrefersReduced] = useState(preference.matches)
+  const [settings, setSettings] = useState(defaults)
+  const prefersReduced = useReducedMotion()
   const [optedIn, setOptedIn] = useState(false)
   const [paused, setPaused] = useState(false)
   const [pulse, setPulse] = useState(0)
   const reduced = prefersReduced && !optedIn
-  useEffect(() => {
-    function syncPreference() {
-      setPrefersReduced(preference.matches)
-      setOptedIn(false)
-      setPulse(0)
-    }
-    preference.addEventListener("change", syncPreference)
-    syncPreference()
-    return () => preference.removeEventListener("change", syncPreference)
-  }, [preference])
   const [spins, setSpins] = useState(0)
   const [expanded, setExpanded] = useState(false)
+  // An opt-in applies only while the current reduced-motion preference lasts.
+  if (!prefersReduced && (optedIn || pulse > 0)) {
+    setOptedIn(false)
+    setPulse(0)
+  }
   function interact() {
     if (reduced) setPulse((n) => n + 1)
     else setSpins((s) => s + 1)
@@ -121,13 +107,33 @@ export default function App() {
     const palette = Object.values(colors)
     const next = { ...defaults, color: palette[random(0, palette.length - 1)] }
     for (const key of Object.keys(controls) as Key[]) {
-      const [, min, max] = controls[key]
+      const [min, max] = ranges[key]
       next[key] = random(min, max)
     }
     setSettings(next)
   }
+  function choice(key: "expression" | "personality", label: string) {
+    const options = key === "expression" ? expressions : personalities
+    return (
+      <ToggleGroup
+        aria-label={label}
+        variant="outline"
+        value={[behavior[key]]}
+        onValueChange={([value]) => {
+          if (value) setBehavior({ ...behavior, [key]: value })
+        }}
+      >
+        {Object.keys(options).map((name) => (
+          <ToggleGroupItem key={name} value={name}>
+            {name}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
+    )
+  }
   function control(key: Key) {
-    const [label, min, max, unit] = controls[key]
+    const [label, unit] = controls[key]
+    const [min, max] = ranges[key]
     return (
       <div className="control">
         <div className="flex items-center justify-between">
@@ -317,24 +323,7 @@ export default function App() {
                 <Smiley />
                 Expression
               </h3>
-              <ToggleGroup
-                aria-label="Expression"
-                variant="outline"
-                value={[behavior.expression]}
-                onValueChange={([value]) => {
-                  if (value)
-                    setBehavior({
-                      ...behavior,
-                      expression: value as Behavior["expression"],
-                    })
-                }}
-              >
-                {Object.keys(expressions).map((name) => (
-                  <ToggleGroupItem key={name} value={name}>
-                    {name}
-                  </ToggleGroupItem>
-                ))}
-              </ToggleGroup>
+              {choice("expression", "Expression")}
               <p className="text-muted-foreground" aria-live="polite">
                 {reduced
                   ? "Reduced motion is on. Expressions use still poses."
@@ -349,24 +338,7 @@ export default function App() {
                 <Fingerprint />
                 Personality
               </h3>
-              <ToggleGroup
-                aria-label="Personality"
-                variant="outline"
-                value={[behavior.personality]}
-                onValueChange={([value]) => {
-                  if (value)
-                    setBehavior({
-                      ...behavior,
-                      personality: value as Behavior["personality"],
-                    })
-                }}
-              >
-                {Object.keys(personalities).map((name) => (
-                  <ToggleGroupItem key={name} value={name}>
-                    {name}
-                  </ToggleGroupItem>
-                ))}
-              </ToggleGroup>
+              {choice("personality", "Personality")}
             </section>
             <Separator />
             <section>

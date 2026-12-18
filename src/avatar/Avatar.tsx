@@ -9,24 +9,19 @@ import { Line } from "@react-three/drei"
 import { Canvas, useFrame, useThree } from "@react-three/fiber"
 import { Bloom, EffectComposer } from "@react-three/postprocessing"
 import { Color, Group, MathUtils, Path, Vector2, SRGBColorSpace } from "three"
-import { advance, createMotion, type Behavior, type Motion } from "./motion"
+import { advance, createMotion, type Motion } from "./motion"
+import {
+  resolveProps,
+  type AvatarProps,
+  type ResolvedProps as Props,
+} from "./settings"
+import { useColorTransition } from "./useColorTransition"
+import { useReducedMotion } from "./useReducedMotion"
 import { Atmosphere } from "./Atmosphere"
 
 const turn = Math.PI * 2
 const segments = 192
 const white = Array.from({ length: segments + 1 }, () => new Color())
-
-export type Settings = {
-  edges: number
-  rounding: number
-  copies: number
-  rotation: number
-  distance: number
-  color: string
-}
-
-type Props = Settings &
-  Behavior & { paused: boolean; reduced: boolean; spins: number }
 
 function createRoundedPolygon(edges: number, rounding: number) {
   const vertices = Array.from({ length: edges }, (_, i) => {
@@ -58,19 +53,7 @@ function useSplineMotion(props: Props, pointer: Vector2) {
     invalidate()
   }, [invalidate, props])
   useFrame(({ size }, delta) => {
-    advance(motion, props, pointer, delta)
-    if (
-      props.paused &&
-      !props.reduced &&
-      (Math.abs(motion.angle - props.spins * turn) > 0.0001 ||
-        motion.recoilProgress < 1 ||
-        motion.mix[props.expression] < 0.9999 ||
-        motion.look.lengthSq() > 0.000001 ||
-        motion.layers.some(
-          (layer) => Math.abs(layer.speed) + Math.abs(layer.growth) > 0.0001
-        ))
-    )
-      invalidate()
+    if (advance(motion, props, pointer, delta)) invalidate()
     const { look, stretch, mix } = motion
     const radius = Math.min(size.width, size.height)
     const fit =
@@ -103,30 +86,15 @@ function SplineLine({
   settings,
 }: LineProps) {
   const line = useRef<ComponentRef<typeof Line>>(null!)
-  const [initialColor] = useState(shade)
-  const target = useRef(shade)
-  const remaining = useRef(0)
+  const initialColor = useColorTransition(line, shade)
   const offset = MathUtils.degToRad(index * settings.rotation)
-  useFrame(({ invalidate }, delta) => {
+  useFrame(() => {
     const stroke = line.current
     const layer = motion.layers[index]
     const { mix, time, look } = motion
     stroke.rotation.z = layer.angle - offset - (index % 2) * 2 * motion.turn
     stroke.scale.setScalar(layer.scale * (100 + index * settings.distance))
     stroke.material.opacity = Math.exp(-2 * fade) * (1 - 0.42 * mix.Sleeping)
-    // WebGL strokes don't inherit the CSS --ink transition.
-    if (!target.current.equals(shade)) {
-      target.current = shade
-      remaining.current = 0.25
-      // Demand rendering may have been asleep for longer than the transition.
-      delta = 0
-    }
-    if (remaining.current > 0) {
-      const step = Math.min(1, delta / remaining.current)
-      stroke.material.color.lerp(shade, 1 - (1 - step) ** 2)
-      remaining.current -= delta
-      if (remaining.current > 0) invalidate()
-    }
 
     // Reuse Drei's segment buffers so adjacent endpoints stay joined without rebuilding the path.
     const { instanceStart, instanceEnd, instanceColorStart, instanceColorEnd } =
@@ -224,11 +192,13 @@ function SplineLayers(props: Props & { pointer: Vector2 }) {
   )
 }
 
-export function Avatar(props: Props) {
+export function Avatar(options: AvatarProps) {
+  const reduced = useReducedMotion(options.reduced)
+  const props = resolveProps(options, reduced)
   const [pointer] = useState(() => new Vector2())
   return (
     <Canvas
-      frameloop={props.reduced || props.paused ? "demand" : "always"}
+      frameloop="demand"
       onPointerMove={(event) => {
         const bounds = event.currentTarget.getBoundingClientRect()
         pointer.set(
