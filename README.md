@@ -1,5 +1,12 @@
 # React Spline Avatar
 
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/avatar.png">
+    <img src="docs/avatar.gif" width="476" height="306" alt="Rounded spline outlines shift from teal through blue, violet, pink and amber as the avatar twists, spins, draws in particles and returns to a gentle idle motion.">
+  </picture>
+</p>
+
 Run `pnpm install` and `pnpm dev` with Node.js 22.12+ and a WebGL 2 browser. Use `pnpm lint` and `pnpm build` for linting and production builds.
 
 Use **Design** to edit the outlines. In **Motion**, pick an expression and personality, then move the pointer over the preview. Listening and Speaking simulate conversation without recording audio. You can turn particles, traveling highlights, and bloom on or off independently.
