@@ -1,6 +1,8 @@
 # React Spline Avatar
 
-Run `pnpm install` and `pnpm dev` with Node.js 22.12+ and a WebGL 2 browser. Use `pnpm lint` and `pnpm build` to check the app.
+Run `pnpm install` and `pnpm dev` with Node.js 22.12+ and a WebGL 2 browser. Use `pnpm test`, `pnpm lint`, and `pnpm build` to check the app.
+
+Use **Design** to edit the outlines. In **Motion**, pick an expression and personality, then move the pointer over the preview. Listening and Speaking simulate conversation without recording audio. You can turn particles, traveling highlights, and bloom on or off independently.
 
 The preview fits the outlines to the available space. Distance adds a percentage of the inner radius per copy; rotation adds degrees per copy. Pause stops the idle motion, not deliberate spins. Reduced-motion users start paused.
 

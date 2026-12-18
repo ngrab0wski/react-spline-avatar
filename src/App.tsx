@@ -11,11 +11,30 @@ import {
   Stack,
   Swatches,
   SlidersHorizontal,
+  Waveform,
+  Sparkle,
+  Smiley,
+  Fingerprint,
 } from "@phosphor-icons/react"
 import { Button } from "@/components/ui/button"
 import { Slider } from "@/components/ui/slider"
 import { Separator } from "@/components/ui/separator"
 import { Avatar, type Settings } from "./Avatar"
+import {
+  defaultBehavior,
+  expressions,
+  personalities,
+  type Behavior,
+} from "./motion"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { Switch } from "@/components/ui/switch"
+
+const effects = {
+  particles: "Particles",
+  highlights: "Traveling highlights",
+  bloom: "Bloom",
+}
 
 // Tailwind 400 swatches, in sRGB for Three.js.
 const colors = {
@@ -58,6 +77,7 @@ function random(min: number, max: number) {
 }
 
 export default function App() {
+  const [behavior, setBehavior] = useState(defaultBehavior)
   const [settings, setSettings] = useState<Settings>(defaults)
   const [paused, setPaused] = useState(
     () => matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -137,7 +157,7 @@ export default function App() {
           </Button>
         </header>
         <button className="art" aria-label="Spin avatar" onClick={spin}>
-          <Avatar {...settings} paused={paused} spins={spins} />
+          <Avatar {...settings} {...behavior} paused={paused} spins={spins} />
         </button>
         <div className="transport">
           <Button
@@ -163,68 +183,161 @@ export default function App() {
             className="ml-auto"
             variant="ghost"
             size="sm"
-            onClick={() => setSettings(defaults)}
+            onClick={() => {
+              setSettings(defaults)
+              setBehavior(defaultBehavior)
+            }}
           >
             <ArrowCounterClockwise data-icon="inline-start" />
             Reset
           </Button>
         </div>
-        <Separator />
-        <section>
-          <h3>
-            <Polygon />
-            Shape
-          </h3>
-          {control("edges")}
-          {control("rounding")}
-        </section>
-        <Separator />
-        <section>
-          <h3>
-            <Stack />
-            Layers
-          </h3>
-          {control("copies")}
-          {control("rotation")}
-          {control("distance")}
-        </section>
-        <Separator />
-        <section>
-          <h3>
-            <Swatches />
-            Color
-            <span className="ml-auto text-sm font-normal text-muted-foreground">
-              {
-                Object.entries(colors).find(
-                  ([, hex]) => hex === settings.color
-                )?.[0]
-              }
-            </span>
-          </h3>
-          <div className="palette">
-            {Object.entries(colors).map(([name, hex]) => (
-              <button
-                key={name}
-                title={name}
-                aria-label={name}
-                aria-pressed={settings.color === hex}
-                style={{ backgroundColor: hex }}
-                onClick={() => setSettings({ ...settings, color: hex })}
-              />
-            ))}
-          </div>
-        </section>
-        <footer>
-          <Button
-            variant="outline"
-            size="lg"
-            className="w-full"
-            onClick={randomize}
-          >
-            <Shuffle data-icon="inline-start" />
-            Randomize
-          </Button>
-        </footer>
+        <Tabs defaultValue="design" className="flex-1 gap-0">
+          <TabsList className="w-full" aria-label="Avatar settings">
+            <TabsTrigger value="design">
+              <Polygon />
+              Design
+            </TabsTrigger>
+            <TabsTrigger value="motion">
+              <Waveform />
+              Motion
+            </TabsTrigger>
+          </TabsList>
+          <TabsContent value="design">
+            <section>
+              <h3>
+                <Polygon />
+                Shape
+              </h3>
+              {control("edges")}
+              {control("rounding")}
+            </section>
+            <Separator />
+            <section>
+              <h3>
+                <Stack />
+                Layers
+              </h3>
+              {control("copies")}
+              {control("rotation")}
+              {control("distance")}
+            </section>
+            <Separator />
+            <section>
+              <h3>
+                <Swatches />
+                Color
+                <span className="ml-auto text-sm font-normal text-muted-foreground">
+                  {
+                    Object.entries(colors).find(
+                      ([, hex]) => hex === settings.color
+                    )?.[0]
+                  }
+                </span>
+              </h3>
+              <div className="palette">
+                {Object.entries(colors).map(([name, hex]) => (
+                  <button
+                    key={name}
+                    title={name}
+                    aria-label={name}
+                    aria-pressed={settings.color === hex}
+                    style={{ backgroundColor: hex }}
+                    onClick={() => setSettings({ ...settings, color: hex })}
+                  />
+                ))}
+              </div>
+            </section>
+            <footer>
+              <Button
+                variant="outline"
+                size="lg"
+                className="w-full"
+                onClick={randomize}
+              >
+                <Shuffle data-icon="inline-start" />
+                Randomize
+              </Button>
+            </footer>
+          </TabsContent>
+          <TabsContent value="motion">
+            <section>
+              <h3>
+                <Smiley />
+                Expression
+              </h3>
+              <ToggleGroup
+                aria-label="Expression"
+                variant="outline"
+                value={[behavior.expression]}
+                onValueChange={([value]) => {
+                  if (value)
+                    setBehavior({
+                      ...behavior,
+                      expression: value as Behavior["expression"],
+                    })
+                }}
+              >
+                {Object.keys(expressions).map((name) => (
+                  <ToggleGroupItem key={name} value={name}>
+                    {name}
+                  </ToggleGroupItem>
+                ))}
+              </ToggleGroup>
+              <p className="text-muted-foreground" aria-live="polite">
+                {paused
+                  ? "Press play to preview motion."
+                  : expressions[behavior.expression]}
+              </p>
+            </section>
+            <Separator />
+            <section>
+              <h3>
+                <Fingerprint />
+                Personality
+              </h3>
+              <ToggleGroup
+                aria-label="Personality"
+                variant="outline"
+                value={[behavior.personality]}
+                onValueChange={([value]) => {
+                  if (value)
+                    setBehavior({
+                      ...behavior,
+                      personality: value as Behavior["personality"],
+                    })
+                }}
+              >
+                {Object.keys(personalities).map((name) => (
+                  <ToggleGroupItem key={name} value={name}>
+                    {name}
+                  </ToggleGroupItem>
+                ))}
+              </ToggleGroup>
+            </section>
+            <Separator />
+            <section>
+              <h3>
+                <Sparkle />
+                Atmosphere
+              </h3>
+              {(Object.keys(effects) as (keyof typeof effects)[]).map((key) => (
+                <label
+                  key={key}
+                  className="flex cursor-pointer items-center justify-between"
+                >
+                  {effects[key]}
+                  <Switch
+                    checked={behavior[key]}
+                    onCheckedChange={(checked) =>
+                      setBehavior({ ...behavior, [key]: checked })
+                    }
+                  />
+                </label>
+              ))}
+            </section>
+          </TabsContent>
+        </Tabs>
       </aside>
     </main>
   )
