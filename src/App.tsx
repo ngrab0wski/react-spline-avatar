@@ -1,21 +1,21 @@
 import { useState, type CSSProperties } from "react"
 import {
-  ArrowsInSimple,
-  ArrowsOutSimple,
-  ArrowCounterClockwise,
-  CursorClick,
-  GithubLogo,
-  Pause,
-  Play,
-  Polygon,
-  Shuffle,
-  Stack,
-  Swatches,
-  SlidersHorizontal,
-  Waveform,
-  Sparkle,
-  Smiley,
-  Fingerprint,
+  ArrowsInSimpleIcon,
+  ArrowsOutSimpleIcon,
+  ArrowCounterClockwiseIcon,
+  CursorClickIcon,
+  GithubLogoIcon,
+  PauseIcon,
+  PlayIcon,
+  PolygonIcon,
+  ShuffleIcon,
+  StackIcon,
+  SwatchesIcon,
+  SlidersHorizontalIcon,
+  WaveformIcon,
+  SparkleIcon,
+  SmileyIcon,
+  FingerprintIcon,
 } from "@phosphor-icons/react"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Slider } from "@/components/ui/slider"
@@ -190,7 +190,7 @@ export default function App() {
             aria-label="View project on GitHub (opens in a new tab)"
             title="View project on GitHub"
           >
-            <GithubLogo aria-hidden="true" />
+            <GithubLogoIcon aria-hidden="true" />
           </a>
           <Button
             variant="ghost"
@@ -199,7 +199,7 @@ export default function App() {
             title={expandLabel}
             onClick={() => setExpanded(!expanded)}
           >
-            {expanded ? <ArrowsInSimple /> : <ArrowsOutSimple />}
+            {expanded ? <ArrowsInSimpleIcon /> : <ArrowsOutSimpleIcon />}
           </Button>
         </header>
         <button
@@ -227,22 +227,22 @@ export default function App() {
             onClick={togglePlayback}
           >
             {paused || reduced ? (
-              <Play weight="fill" />
+              <PlayIcon weight="fill" />
             ) : (
-              <Pause weight="fill" />
+              <PauseIcon weight="fill" />
             )}
             {reduced && playbackLabel}
           </Button>
           <Separator orientation="vertical" />
           <Button variant="ghost" onClick={interact}>
-            <CursorClick data-icon="inline-start" />
+            <CursorClickIcon data-icon="inline-start" />
             {reduced ? "Click to glow" : "Click to spin"}
           </Button>
         </div>
       </section>
       <aside hidden={expanded}>
         <div className="panel-title">
-          <SlidersHorizontal />
+          <SlidersHorizontalIcon />
           <h2>Avatar settings</h2>
           <Button
             className="ml-auto"
@@ -253,25 +253,25 @@ export default function App() {
               setBehavior(defaultBehavior)
             }}
           >
-            <ArrowCounterClockwise data-icon="inline-start" />
+            <ArrowCounterClockwiseIcon data-icon="inline-start" />
             Reset
           </Button>
         </div>
         <Tabs defaultValue="design" className="flex-1 gap-0">
           <TabsList className="w-full" aria-label="Avatar settings">
             <TabsTrigger value="design">
-              <Polygon />
+              <PolygonIcon />
               Design
             </TabsTrigger>
             <TabsTrigger value="motion">
-              <Waveform />
+              <WaveformIcon />
               Motion
             </TabsTrigger>
           </TabsList>
           <TabsContent value="design">
             <section>
               <h3>
-                <Polygon />
+                <PolygonIcon />
                 Shape
               </h3>
               {control("edges")}
@@ -280,7 +280,7 @@ export default function App() {
             <Separator />
             <section>
               <h3>
-                <Stack />
+                <StackIcon />
                 Layers
               </h3>
               {control("copies")}
@@ -290,7 +290,7 @@ export default function App() {
             <Separator />
             <section>
               <h3>
-                <Swatches />
+                <SwatchesIcon />
                 Color
                 <span className="ml-auto text-sm font-normal text-muted-foreground">
                   {
@@ -320,7 +320,7 @@ export default function App() {
                 className="w-full"
                 onClick={randomize}
               >
-                <Shuffle data-icon="inline-start" />
+                <ShuffleIcon data-icon="inline-start" />
                 Randomize
               </Button>
             </footer>
@@ -328,7 +328,7 @@ export default function App() {
           <TabsContent value="motion">
             <section>
               <h3>
-                <Smiley />
+                <SmileyIcon />
                 Expression
               </h3>
               {choice("expression", "Expression")}
@@ -343,7 +343,7 @@ export default function App() {
             <Separator />
             <section>
               <h3>
-                <Fingerprint />
+                <FingerprintIcon />
                 Personality
               </h3>
               {choice("personality", "Personality")}
@@ -351,7 +351,7 @@ export default function App() {
             <Separator />
             <section>
               <h3>
-                <Sparkle />
+                <SparkleIcon />
                 Atmosphere
               </h3>
               {(Object.keys(effects) as (keyof typeof effects)[]).map((key) => (
