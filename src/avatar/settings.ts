@@ -1,18 +1,5 @@
-import {
-  defaultBehavior,
-  expressions,
-  personalities,
-  type Behavior,
-} from "./motion"
-
-export const defaultSettings = {
-  edges: 3,
-  rounding: 48,
-  copies: 12,
-  rotation: 9,
-  distance: 14,
-  color: "#9ae600",
-}
+import { defaultBehavior, defaultSettings } from "./config"
+import { expressions, personalities, type Behavior } from "./motion"
 
 export const ranges = {
   edges: [3, 10],

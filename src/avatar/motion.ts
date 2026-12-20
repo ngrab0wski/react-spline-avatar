@@ -1,4 +1,5 @@
 import { MathUtils, Vector2 } from "three"
+import { defaultBehavior } from "./config"
 
 export const personalities = {
   Calm: { pace: 0.8, energy: 0.8, curiosity: 0.75, damping: 34 },
@@ -26,14 +27,6 @@ export type Behavior = {
   particles: boolean
   highlights: boolean
   bloom: boolean
-}
-
-export const defaultBehavior: Behavior = {
-  personality: "Calm",
-  expression: "Idle",
-  particles: true,
-  highlights: true,
-  bloom: true,
 }
 
 export function createMotion() {

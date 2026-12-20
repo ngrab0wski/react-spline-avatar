@@ -17,6 +17,7 @@ import {
   SmileyIcon,
   FingerprintIcon,
 } from "@phosphor-icons/react"
+import { CopyPrompt } from "./CopyPrompt"
 import { Button, buttonVariants } from "@/components/ui/button"
 import { Slider } from "@/components/ui/slider"
 import { Separator } from "@/components/ui/separator"
@@ -178,11 +179,11 @@ export default function App() {
           </svg>
           <h1>Spline</h1>
           <span className="subtitle">Avatar Studio</span>
+          <CopyPrompt settings={settings} behavior={behavior} />
           <a
             className={buttonVariants({
               variant: "ghost",
               size: "icon-lg",
-              className: "ml-auto",
             })}
             href="https://github.com/ngrab0wski/react-spline-avatar"
             target="_blank"

@@ -51,6 +51,7 @@ h3 {
   gap: 10px;
 }
 header {
+  container-type: inline-size;
   padding: 0 32px;
 }
 h1 {
@@ -71,6 +72,31 @@ header :is(a, button) {
 header :is(a, button) svg {
   width: 21px;
   height: 21px;
+}
+header .copy-prompt {
+  color: var(--ink);
+  min-width: 134px;
+}
+header .copy-prompt svg {
+  width: 16px;
+  height: 16px;
+}
+@container (width < 490px) {
+  .subtitle {
+    display: none;
+  }
+}
+@container (width < 350px) {
+  header > svg {
+    display: none;
+  }
+  header .copy-prompt {
+    min-width: 108px;
+    padding-inline: 6px;
+  }
+  header .copy-prompt svg {
+    display: none;
+  }
 }
 .glow-pulse {
   position: absolute;
