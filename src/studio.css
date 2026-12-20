@@ -65,10 +65,10 @@ h1 {
   padding-left: 16px;
   margin-left: 6px;
 }
-header button {
+header :is(a, button) {
   color: #b4bac2;
 }
-header button svg {
+header :is(a, button) svg {
   width: 21px;
   height: 21px;
 }

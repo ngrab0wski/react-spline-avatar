@@ -4,6 +4,7 @@ import {
   ArrowsOutSimple,
   ArrowCounterClockwise,
   CursorClick,
+  GithubLogo,
   Pause,
   Play,
   Polygon,
@@ -16,7 +17,7 @@ import {
   Smiley,
   Fingerprint,
 } from "@phosphor-icons/react"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Slider } from "@/components/ui/slider"
 import { Separator } from "@/components/ui/separator"
 import {
@@ -177,8 +178,21 @@ export default function App() {
           </svg>
           <h1>Spline</h1>
           <span className="subtitle">Avatar Studio</span>
+          <a
+            className={buttonVariants({
+              variant: "ghost",
+              size: "icon-lg",
+              className: "ml-auto",
+            })}
+            href="https://github.com/ngrab0wski/react-spline-avatar"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="View project on GitHub (opens in a new tab)"
+            title="View project on GitHub"
+          >
+            <GithubLogo aria-hidden="true" />
+          </a>
           <Button
-            className="ml-auto"
             variant="ghost"
             size="icon-lg"
             aria-label={expandLabel}
